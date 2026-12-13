@@ -89,6 +89,27 @@ export function authorLeaks(emails) {
     .map((email) => `commit identity ${email.replace(/^[^@]*/, '…')} is not a GitHub noreply address`);
 }
 
+/**
+ * Commits already on main whose committer is a personal address: GitHub's
+ * rebase merge of PR #5 (2026-12-07) stamped the merging account's email.
+ * Removing it would mean rewriting main with a force push, so only these two
+ * are let through; any other commit is still checked.
+ */
+const KNOWN_LEAKED_COMMITTERS = new Set([
+  '0c473f280bc22eda7cffdb1b217a35085d1a2623',
+  '4a206ec10a29c59668206a16ca9589cd87d25b9e',
+]);
+
+/** Author and committer emails from `git log --format=%H%x09%ae%x09%ce`. */
+export function commitIdentities(log) {
+  return log
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.split('\t'))
+    .filter(([sha]) => !KNOWN_LEAKED_COMMITTERS.has(sha))
+    .flatMap(([, author, committer]) => [author, committer]);
+}
+
 function main() {
   const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
   const denylistPath = process.env.PUBLIC_DATA_DENYLIST;
@@ -97,7 +118,7 @@ function main() {
   const files = git('ls-files', '-z').split('\0').filter((f) => f && !SKIP.has(f));
   const leaks = files.flatMap((file) => findLeaks(readFileSync(file, 'utf8'), file, denylist));
   if (process.argv.includes('--authors')) {
-    leaks.push(...authorLeaks(git('log', '--format=%ae%n%ce').split('\n')));
+    leaks.push(...authorLeaks(commitIdentities(git('log', '--format=%H%x09%ae%x09%ce'))));
   }
   // Locally, also the identity the next commit will get (in CI it is the runner's).
   if (!process.env.CI) {

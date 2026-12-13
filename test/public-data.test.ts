@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain ESM script without types
-import { authorLeaks, findLeaks, loadDenylist } from '../scripts/public-data.mjs';
+import { authorLeaks, commitIdentities, findLeaks, loadDenylist } from '../scripts/public-data.mjs';
 
 const leaks = (text: string, denylist: unknown[] = []) => findLeaks(text, 'f.ts', denylist) as string[];
 
@@ -55,5 +55,16 @@ describe('public-data check', () => {
     expect(authorLeaks(['1+me@users.noreply.github.com', 'me@corp.invalid', 'me@corp.invalid'])).toEqual([
       'commit identity …@corp.invalid is not a GitHub noreply address',
     ]);
+  });
+
+  it('reads every author and committer except the two commits merged with a personal committer', () => {
+    const log = [
+      '0c473f280bc22eda7cffdb1b217a35085d1a2623\ta@users.noreply.github.com\tme@corp.invalid',
+      '4a206ec10a29c59668206a16ca9589cd87d25b9e\ta@users.noreply.github.com\tme@corp.invalid',
+      `${'1'.repeat(40)}\tb@users.noreply.github.com\tother@corp.invalid`,
+      '',
+    ].join('\n');
+
+    expect(commitIdentities(log)).toEqual(['b@users.noreply.github.com', 'other@corp.invalid']);
   });
 });
