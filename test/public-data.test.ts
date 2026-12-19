@@ -57,10 +57,11 @@ describe('public-data check', () => {
     ]);
   });
 
-  it('reads every author and committer except the two commits merged with a personal committer', () => {
+  it('reads every author and committer except the commits already merged with a personal committer', () => {
     const log = [
       '0c473f280bc22eda7cffdb1b217a35085d1a2623\ta@users.noreply.github.com\tme@corp.invalid',
       '4a206ec10a29c59668206a16ca9589cd87d25b9e\ta@users.noreply.github.com\tme@corp.invalid',
+      'd9eaa2cdd3f7defbf21df8579a7446889b195b6b\ta@users.noreply.github.com\tme@corp.invalid',
       `${'1'.repeat(40)}\tb@users.noreply.github.com\tother@corp.invalid`,
       '',
     ].join('\n');

@@ -91,13 +91,15 @@ export function authorLeaks(emails) {
 
 /**
  * Commits already on main whose committer is a personal address: GitHub's
- * rebase merge of PR #5 (2026-12-07) stamped the merging account's email.
- * Removing it would mean rewriting main with a force push, so only these two
- * are let through; any other commit is still checked.
+ * rebase merges of PR #5 (2026-12-07) and PR #8 (2026-12-16) stamped the
+ * merging account's email. Removing it would mean rewriting main with a force
+ * push, so only these are let through; any other commit is still checked.
+ * Merge by fast-forwarding main to the PR's head, which creates no commit.
  */
 const KNOWN_LEAKED_COMMITTERS = new Set([
   '0c473f280bc22eda7cffdb1b217a35085d1a2623',
   '4a206ec10a29c59668206a16ca9589cd87d25b9e',
+  'd9eaa2cdd3f7defbf21df8579a7446889b195b6b',
 ]);
 
 /** Author and committer emails from `git log --format=%H%x09%ae%x09%ce`. */
