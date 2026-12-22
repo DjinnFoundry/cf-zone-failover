@@ -27,7 +27,7 @@ export interface Reserve {
      * - the Worker origins, origin records and probe exist;
      * - Pages custom domains that lost validation retry it;
      * - each public hostname is a custom hostname of the reserve, reactivated
-     *   from `moved` (Cloudflare deletes it after 7 days otherwise);
+     *   from `moved` or `deleted` (what Cloudflare calls it after 7 days in `moved`);
      * - the validation TXT records Cloudflare asks for are in the zone, and old
      *   ones with the marker are gone.
      */
