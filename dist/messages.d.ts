@@ -52,7 +52,7 @@ export interface Messages {
     };
     change: {
         recreated: (host: string) => string;
-        reactivated: (host: string) => string;
+        reactivated: (host: string, status: string) => string;
         txtAdded: (name: string) => string;
         txtRemoved: (name: string) => string;
         restored: (host: string) => string;

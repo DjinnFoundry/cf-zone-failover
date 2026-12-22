@@ -172,7 +172,7 @@ describe('maintain', () => {
     expect(await reserveOf(pending, DOCS).maintain(say)).toEqual([]);
   });
 
-  it('reactivates custom hostnames in moved and recreates deleted ones', async () => {
+  it('reactivates custom hostnames in moved or deleted and recreates missing ones', async () => {
     const cf = normalCloudflare({
       hostnames: [
         { id: 'a', hostname: 'example.com', status: 'moved' },
@@ -185,6 +185,11 @@ describe('maintain', () => {
       'custom hostname www.example.com recreated',
     ]);
     expect(cf.world.hostnames.find((h) => h.id === 'a')!.status).toBe('pending');
+
+    // Cloudflare still lists a hostname it calls deleted, so it cannot be created again.
+    cf.world.hostnames.find((h) => h.id === 'a')!.status = 'deleted';
+    expect(await reserveOf(cf, SHOP).maintain(say)).toEqual(['custom hostname example.com reactivated from deleted']);
+    expect(cf.world.hostnames.filter((h) => h.hostname === 'example.com')).toMatchObject([{ id: 'a', status: 'pending' }]);
   });
 
   it('reads every page of custom hostnames', async () => {

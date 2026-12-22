@@ -56,7 +56,7 @@ const en = (c) => {
         },
         change: {
             recreated: (h) => `custom hostname ${h} recreated`,
-            reactivated: (h) => `custom hostname ${h} reactivated from moved`,
+            reactivated: (h, s) => `custom hostname ${h} reactivated from ${s}`,
             txtAdded: (n) => `TXT ${n} added`,
             txtRemoved: (n) => `stale TXT ${n} removed`,
             restored: (h) => `${h} was not served from the zone: put back`,
@@ -109,7 +109,7 @@ const es = (c) => {
         },
         change: {
             recreated: (h) => `custom hostname ${h} recreado`,
-            reactivated: (h) => `custom hostname ${h} reactivado desde moved`,
+            reactivated: (h, s) => `custom hostname ${h} reactivado desde ${s}`,
             txtAdded: (n) => `TXT ${n} añadido`,
             txtRemoved: (n) => `TXT ${n} viejo borrado`,
             restored: (h) => `${h} no servía desde la zona: repuesto`,

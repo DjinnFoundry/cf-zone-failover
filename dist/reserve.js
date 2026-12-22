@@ -1,6 +1,8 @@
 import { targetOf } from './config.js';
 const SSL_TXT = { ssl: { method: 'txt', type: 'dv' } };
 const ADDRESS_TYPES = new Set(['A', 'AAAA', 'CNAME']);
+/** Cloudflare gave up validating the hostname: a week after `moved` it says `deleted`, and a refresh brings back either. */
+const STALE_HOSTNAME = new Set(['moved', 'deleted']);
 /** Pages domain statuses that need no retry. */
 const PAGES_SETTLED = new Set(['active', 'pending', 'initializing']);
 /** Cloudflare's maximum page size for custom hostnames. */
@@ -124,9 +126,9 @@ export function createReserve(apis, site, config) {
                 h = await apis.reserve('POST', customHostnames, { hostname: name, ...SSL_TXT });
                 changes.push(say.recreated(name));
             }
-            else if (h.status === 'moved') {
+            else if (STALE_HOSTNAME.has(h.status)) {
+                changes.push(say.reactivated(name, h.status));
                 h = await apis.reserve('PATCH', `${customHostnames}/${h.id}`, SSL_TXT);
-                changes.push(say.reactivated(name));
             }
             hostnames.push(h);
         }

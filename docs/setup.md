@@ -95,7 +95,7 @@ curl -s -X PUT "$CF/accounts/<account id>/workers/domains" -H "Authorization: Be
   --data '{"hostname":"example.com","service":"<worker>","zone_id":"<primary zone id>","environment":"production"}'
 ```
 
-**After every block.** When the public names stop pointing at the reserve, Cloudflare marks their custom hostnames `moved` and deletes them after 7 days. Reactivate them (`PATCH .../custom_hostnames/<id>` with `{"ssl":{"method":"txt","type":"dv"}}`) and put the new TXT records in place. The guard does this on its own in `auto` mode.
+**After every block.** When the public names stop pointing at the reserve, Cloudflare marks their custom hostnames `moved` and, after 7 days, `deleted`. Both stay listed and a refresh brings them back. Reactivate them (`PATCH .../custom_hostnames/<id>` with `{"ssl":{"method":"txt","type":"dv"}}`) and put the new TXT records in place. The guard does this on its own in `auto` mode.
 
 ## Known risks
 
