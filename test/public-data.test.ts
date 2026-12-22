@@ -62,6 +62,7 @@ describe('public-data check', () => {
       '0c473f280bc22eda7cffdb1b217a35085d1a2623\ta@users.noreply.github.com\tme@corp.invalid',
       '4a206ec10a29c59668206a16ca9589cd87d25b9e\ta@users.noreply.github.com\tme@corp.invalid',
       'd9eaa2cdd3f7defbf21df8579a7446889b195b6b\ta@users.noreply.github.com\tme@corp.invalid',
+      'f0cddab9b64a46a6b583fed0efdd0f4c19fefdb7\ta@users.noreply.github.com\tme@corp.invalid',
       `${'1'.repeat(40)}\tb@users.noreply.github.com\tother@corp.invalid`,
       '',
     ].join('\n');
